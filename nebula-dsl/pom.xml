@@ -11,8 +11,8 @@
 
     <artifactId>nebula-dsl</artifactId>
     <properties>
-        <wire.version>5.3.1</wire.version>
-        <okio.version>3.11.0</okio.version>
+        <wire.version>7.2.2</wire.version>
+        <okio.version>3.18.2</okio.version>
         <orbital.version>0.35.0</orbital.version>
     </properties>
 
