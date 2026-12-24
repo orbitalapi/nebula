@@ -69,6 +69,20 @@
             <groupId>com.orbitalhq</groupId>
             <artifactId>schema-publisher-cli</artifactId>
             <version>${orbital.version}</version>
+            <exclusions>
+                <!-- Only Taxi's package manager uses http4k, to fetch and publish packages on
+                     Nexus repositories (org.taxilang.packagemanager.repository.nexus), which
+                     Nebula never does. No http4k 4.x release has the CVE fixes, and 5.x+ isn't
+                     binary compatible with Taxi 1.63 -->
+                <exclusion>
+                    <groupId>org.http4k</groupId>
+                    <artifactId>http4k-core</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.http4k</groupId>
+                    <artifactId>http4k-client-apache</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
         <dependency>
             <groupId>io.ktor</groupId>

@@ -214,6 +214,20 @@
                 <scope>import</scope>
                 <type>pom</type>
             </dependency>
+            <!-- Pinned over the versions nebula-dsl's Orbital / Taxi libraries bring, for their CVE
+                 fixes: json-smart (json-path, from vyne-core-types), plexus-utils
+                 (maven-resolver-provider). Here rather than in nebula-dsl, so that they also hold
+                 in nebula-cli's lib -->
+            <dependency>
+                <groupId>net.minidev</groupId>
+                <artifactId>json-smart</artifactId>
+                <version>2.6.1</version>
+            </dependency>
+            <dependency>
+                <groupId>org.codehaus.plexus</groupId>
+                <artifactId>plexus-utils</artifactId>
+                <version>3.6.1</version>
+            </dependency>
             <!-- Testcontainers 2.x needs >= 3.14 (ArrayFill); taxi libs pull 3.12.0 nearer in the tree -->
             <dependency>
                 <groupId>org.apache.commons</groupId>
