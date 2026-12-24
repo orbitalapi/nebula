@@ -14,6 +14,7 @@
         <wire.version>7.2.2</wire.version>
         <okio.version>3.18.2</okio.version>
         <orbital.version>0.35.0</orbital.version>
+        <spring-framework.version>7.1.1</spring-framework.version>
     </properties>
 
     <dependencies>
@@ -43,6 +44,21 @@
             <groupId>com.orbitalhq</groupId>
             <artifactId>schema-http-publisher</artifactId>
             <version>${orbital.version}</version>
+            <exclusions>
+                <!-- Only its HttpSchemaSubmitter (Spring HTTP interface) clients need WebFlux.
+                     Nebula submits with schema-publisher-cli's SimpleHttpPublisher (Ktor), and
+                     never starts a Spring application -->
+                <exclusion>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-starter-webflux</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <!-- HttpSchemaPublisher's RetryTemplate (spring-retry) needs spring-core, which came
+             with the WebFlux starter excluded above -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-core</artifactId>
         </dependency>
         <dependency>
             <groupId>com.orbitalhq</groupId>
@@ -256,6 +272,13 @@
 
     <dependencyManagement>
         <dependencies>
+            <dependency>
+                <groupId>org.springframework</groupId>
+                <artifactId>spring-framework-bom</artifactId>
+                <version>${spring-framework.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
             <dependency>
                 <groupId>com.squareup.wire</groupId>
                 <artifactId>wire-bom</artifactId>
