@@ -181,10 +181,14 @@
             <version>3.19.10</version>
         </dependency>
 
+        <!-- Test only: Nebula just runs the hazelcast/hazelcast image, and HazelcastExecutorTest
+             connects to it with the client. The jar shades its own Jackson 2 and 3, so it
+             would ship their CVEs in nebula-cli's lib -->
         <dependency>
             <groupId>com.hazelcast</groupId>
             <artifactId>hazelcast</artifactId>
-            <version>5.5.0</version>
+            <version>5.7.0</version>
+            <scope>test</scope>
         </dependency>
 
 
