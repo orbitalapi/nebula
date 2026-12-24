@@ -40,7 +40,9 @@
         <kotlin.version>2.2.21</kotlin.version>
         <kafka.version>4.3.2</kafka.version>
         <awssdk.version>2.26.27</awssdk.version>
-        <ktor.version>2.3.12</ktor.version>
+        <ktor.version>2.3.13</ktor.version>
+        <!-- Pinned over the version Ktor 2.x and the AWS SDK bring, for its CVE fixes -->
+        <netty.version>4.1.142.Final</netty.version>
         <reactor-bom.version>2023.0.8</reactor-bom.version>
         <jackson.version>2.23.1</jackson.version>
         <awssdk.version>2.20.43</awssdk.version>
@@ -176,6 +178,14 @@
 
     <dependencyManagement>
         <dependencies>
+            <!-- First, so that its versions win over any BOM below that also manages Netty -->
+            <dependency>
+                <groupId>io.netty</groupId>
+                <artifactId>netty-bom</artifactId>
+                <version>${netty.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
             <dependency>
                 <groupId>org.testcontainers</groupId>
                 <artifactId>testcontainers-bom</artifactId>

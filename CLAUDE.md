@@ -50,7 +50,7 @@ npm start      # Start production server
 ### Key Technologies
 - **Kotlin 2.2.21** on JVM 21
 - **TestContainers 1.19.0** for container orchestration
-- **Ktor 2.3.12** for HTTP servers and clients
+- **Ktor 2.3.13** for HTTP servers and clients (Netty pinned to the latest 4.1.x in the root pom, for its CVE fixes)
 - **Kotest 5.9.1** for testing with descriptive specifications
 - **Project Reactor** for reactive programming
 
