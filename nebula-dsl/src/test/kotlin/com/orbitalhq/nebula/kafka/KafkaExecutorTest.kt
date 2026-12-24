@@ -15,15 +15,18 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import org.apache.kafka.clients.consumer.ConsumerConfig
+import org.apache.kafka.clients.consumer.ConsumerRecord
+import org.apache.kafka.clients.consumer.KafkaConsumer
 import org.apache.kafka.common.serialization.ByteArrayDeserializer
 import org.apache.kafka.common.serialization.Deserializer
 import org.apache.kafka.common.serialization.StringDeserializer
-import reactor.kafka.receiver.KafkaReceiver
-import reactor.kafka.receiver.ReceiverOptions
+import reactor.core.publisher.Flux
 import reactor.kotlin.test.test
 import java.time.Duration
 import java.util.concurrent.ConcurrentLinkedQueue
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
+import kotlin.concurrent.thread
 import kotlin.random.Random
 import kotlin.reflect.KClass
 
@@ -327,8 +330,8 @@ fun <K, V> createKafkaConsumer(
     topic: String,
     keyDeserializer: KClass<out Deserializer<K>>,
     valueDeserializer: KClass<out Deserializer<V>>
-): KafkaReceiver<K, V> {
-    val consumerProps = mapOf(
+): TestKafkaConsumer<K, V> {
+    val consumerProps = mapOf<String, Any>(
         ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG to bootstrapServers,
         ConsumerConfig.GROUP_ID_CONFIG to "test-consumer-group",
         ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG to keyDeserializer.java,
@@ -336,14 +339,35 @@ fun <K, V> createKafkaConsumer(
         ConsumerConfig.AUTO_OFFSET_RESET_CONFIG to "earliest"
     )
 
-    val receiverOptions = ReceiverOptions.create<String, String>(consumerProps)
-        .subscription(listOf(topic))
-
-    return KafkaReceiver.create(receiverOptions) as KafkaReceiver<K, V>
+    return TestKafkaConsumer(consumerProps, topic)
 }
 
-fun createKafkaConsumer(bootstrapServers: String, topic: String): KafkaReceiver<String, String> {
+fun createKafkaConsumer(bootstrapServers: String, topic: String): TestKafkaConsumer<String, String> {
     return createKafkaConsumer(bootstrapServers, topic, StringDeserializer::class, StringDeserializer::class)
+}
+
+/**
+ * Reads a topic as a Flux, with a plain [KafkaConsumer] polled on its own thread until the Flux
+ * is cancelled or completes. (reactor-kafka, used here before, is discontinued, and doesn't
+ * work with Kafka 4's clients.)
+ */
+class TestKafkaConsumer<K, V>(private val consumerProps: Map<String, Any>, private val topic: String) {
+    fun receive(): Flux<ConsumerRecord<K, V>> = Flux.create { sink ->
+        val running = AtomicBoolean(true)
+        sink.onDispose { running.set(false) }
+        thread(name = "test-kafka-consumer-$topic", isDaemon = true) {
+            try {
+                KafkaConsumer<K, V>(consumerProps).use { consumer ->
+                    consumer.subscribe(listOf(topic))
+                    while (running.get()) {
+                        consumer.poll(Duration.ofMillis(100)).forEach { sink.next(it) }
+                    }
+                }
+            } catch (e: Exception) {
+                if (running.get()) sink.error(e)
+            }
+        }
+    }
 }
 
 fun String.isJsonWithKeys(vararg keys: String): Boolean {
