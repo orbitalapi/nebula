@@ -38,11 +38,13 @@
         <testcontainers.version>2.0.5</testcontainers.version>
 
         <kotlin.version>2.2.21</kotlin.version>
-        <kafka.version>3.4.0</kafka.version>
+        <kafka.version>4.3.2</kafka.version>
         <awssdk.version>2.26.27</awssdk.version>
-        <ktor.version>2.3.12</ktor.version>
+        <ktor.version>2.3.13</ktor.version>
+        <!-- Pinned over the version Ktor 2.x and the AWS SDK bring, for its CVE fixes -->
+        <netty.version>4.1.142.Final</netty.version>
         <reactor-bom.version>2023.0.8</reactor-bom.version>
-        <jackson.version>2.16.1</jackson.version>
+        <jackson.version>2.23.1</jackson.version>
         <awssdk.version>2.20.43</awssdk.version>
     </properties>
 
@@ -176,6 +178,14 @@
 
     <dependencyManagement>
         <dependencies>
+            <!-- First, so that its versions win over any BOM below that also manages Netty -->
+            <dependency>
+                <groupId>io.netty</groupId>
+                <artifactId>netty-bom</artifactId>
+                <version>${netty.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
             <dependency>
                 <groupId>org.testcontainers</groupId>
                 <artifactId>testcontainers-bom</artifactId>
@@ -203,6 +213,20 @@
                 <version>${ktor.version}</version>
                 <scope>import</scope>
                 <type>pom</type>
+            </dependency>
+            <!-- Pinned over the versions nebula-dsl's Orbital / Taxi libraries bring, for their CVE
+                 fixes: json-smart (json-path, from vyne-core-types), plexus-utils
+                 (maven-resolver-provider). Here rather than in nebula-dsl, so that they also hold
+                 in nebula-cli's lib -->
+            <dependency>
+                <groupId>net.minidev</groupId>
+                <artifactId>json-smart</artifactId>
+                <version>2.6.1</version>
+            </dependency>
+            <dependency>
+                <groupId>org.codehaus.plexus</groupId>
+                <artifactId>plexus-utils</artifactId>
+                <version>3.6.1</version>
             </dependency>
             <!-- Testcontainers 2.x needs >= 3.14 (ArrayFill); taxi libs pull 3.12.0 nearer in the tree -->
             <dependency>

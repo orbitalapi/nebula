@@ -11,9 +11,10 @@
 
     <artifactId>nebula-dsl</artifactId>
     <properties>
-        <wire.version>5.3.1</wire.version>
-        <okio.version>3.11.0</okio.version>
+        <wire.version>7.2.2</wire.version>
+        <okio.version>3.18.2</okio.version>
         <orbital.version>0.35.0</orbital.version>
+        <spring-framework.version>7.1.1</spring-framework.version>
     </properties>
 
     <dependencies>
@@ -43,6 +44,21 @@
             <groupId>com.orbitalhq</groupId>
             <artifactId>schema-http-publisher</artifactId>
             <version>${orbital.version}</version>
+            <exclusions>
+                <!-- Only its HttpSchemaSubmitter (Spring HTTP interface) clients need WebFlux.
+                     Nebula submits with schema-publisher-cli's SimpleHttpPublisher (Ktor), and
+                     never starts a Spring application -->
+                <exclusion>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-starter-webflux</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <!-- HttpSchemaPublisher's RetryTemplate (spring-retry) needs spring-core, which came
+             with the WebFlux starter excluded above -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-core</artifactId>
         </dependency>
         <dependency>
             <groupId>com.orbitalhq</groupId>
@@ -53,6 +69,20 @@
             <groupId>com.orbitalhq</groupId>
             <artifactId>schema-publisher-cli</artifactId>
             <version>${orbital.version}</version>
+            <exclusions>
+                <!-- Only Taxi's package manager uses http4k, to fetch and publish packages on
+                     Nexus repositories (org.taxilang.packagemanager.repository.nexus), which
+                     Nebula never does. No http4k 4.x release has the CVE fixes, and 5.x+ isn't
+                     binary compatible with Taxi 1.63 -->
+                <exclusion>
+                    <groupId>org.http4k</groupId>
+                    <artifactId>http4k-core</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.http4k</groupId>
+                    <artifactId>http4k-client-apache</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
         <dependency>
             <groupId>io.ktor</groupId>
@@ -163,12 +193,12 @@
         <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
-            <version>42.7.3</version>
+            <version>42.7.15</version>
         </dependency>
         <dependency>
-            <groupId>mysql</groupId>
-            <artifactId>mysql-connector-java</artifactId>
-            <version>8.0.33</version>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <version>9.7.0</version>
         </dependency>
         <dependency>
             <groupId>com.oracle.database.jdbc</groupId>
@@ -181,10 +211,14 @@
             <version>3.19.10</version>
         </dependency>
 
+        <!-- Test only: Nebula just runs the hazelcast/hazelcast image, and HazelcastExecutorTest
+             connects to it with the client. The jar shades its own Jackson 2 and 3, so it
+             would ship their CVEs in nebula-cli's lib -->
         <dependency>
             <groupId>com.hazelcast</groupId>
             <artifactId>hazelcast</artifactId>
-            <version>5.5.0</version>
+            <version>5.7.0</version>
+            <scope>test</scope>
         </dependency>
 
 
@@ -215,11 +249,6 @@
         </dependency>
 
 
-        <dependency>
-            <groupId>io.projectreactor.kafka</groupId>
-            <artifactId>reactor-kafka</artifactId>
-            <scope>test</scope>
-        </dependency>
         <dependency>
             <groupId>io.projectreactor</groupId>
             <artifactId>reactor-test</artifactId>
@@ -257,6 +286,13 @@
 
     <dependencyManagement>
         <dependencies>
+            <dependency>
+                <groupId>org.springframework</groupId>
+                <artifactId>spring-framework-bom</artifactId>
+                <version>${spring-framework.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
             <dependency>
                 <groupId>com.squareup.wire</groupId>
                 <artifactId>wire-bom</artifactId>
